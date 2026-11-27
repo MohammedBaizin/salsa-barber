@@ -33,7 +33,7 @@ async function expectCode(a: RpcArgs, code: string) {
 }
 
 let today = "";
-let monday = ""; // a Monday 2–28 days ahead, avoiding the seed's time off (+7..+9) and closure (+14)
+let monday = ""; // a Monday 2–28 days ahead with no time off or closure
 let wednesday = "";
 let friday = "";
 let hairCut = "";
@@ -43,9 +43,21 @@ const at = (day: string, hhmm: string) => fromLondon(day, Number(hhmm.slice(0, 2
 beforeAll(async () => {
   const [{ now }] = await sql<{ now: Date }>("select now()");
   today = dateKey(now);
-  const free = (offset: number) => ![7, 8, 9, 14].includes(offset);
+  // Skip days with any time off or closure. The seed's sample ones are fixed to the day the database was seeded,
+  // so they can't be assumed to sit at a set offset from today.
+  const blocked = new Set(
+    (
+      await sql<{ day: string }>(
+        `select d::date::text as day from public.time_off t, generate_series(t.starts_on, t.ends_on, interval '1 day') d
+         union select closed_on::text from public.closures`,
+      )
+    ).map((r) => r.day),
+  );
   const find = (isoDay: number) => {
-    for (let i = 2; i <= 28; i++) if (isoWeekday(addDays(today, i)) === isoDay && free(i)) return addDays(today, i);
+    for (let i = 2; i <= 28; i++) {
+      const day = addDays(today, i);
+      if (isoWeekday(day) === isoDay && !blocked.has(day)) return day;
+    }
     throw new Error("no day");
   };
   monday = find(1);
@@ -134,10 +146,14 @@ describe("request_booking: every error code", () => {
 
   it("barber_unavailable (not working that day / on time off), slot_taken", async () => {
     await expectCode({ service: hairCut, staff: STAFF.sam, start: at(wednesday, "11:00") }, "barber_unavailable");
-    // Sam's time off covers today + 8. If the shop itself is shut that weekday, that's reported first.
-    const day8 = addDays(today, 8);
-    const [{ open }] = await sql<{ open: boolean }>("select (shop_hours ->> $1) is not null as open from public.settings", [String(isoWeekday(day8))]);
-    await expectCode({ service: hairCut, staff: STAFF.sam, start: at(day8, "11:00") }, open ? "barber_unavailable" : "outside_hours");
+    // Its own time off on a day Sam and the shop both work (the seed's sample time off moves with the day the
+    // database was seeded).
+    await sql("insert into public.time_off (staff_id, starts_on, ends_on, reason) values ($1, $2, $2, 'TEST time off')", [STAFF.sam, friday]);
+    try {
+      await expectCode({ service: hairCut, staff: STAFF.sam, start: at(friday, "11:00") }, "barber_unavailable");
+    } finally {
+      await sql("delete from public.time_off where staff_id = $1 and reason = 'TEST time off'", [STAFF.sam]);
+    }
     await request({ service: hairCut, staff: STAFF.sam, start: at(monday, "10:00"), phone: phone(5) });
     await expectCode({ service: hairCut, staff: STAFF.sam, start: at(monday, "10:15"), phone: phone(6) }, "slot_taken");
   });
