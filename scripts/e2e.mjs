@@ -21,12 +21,20 @@ if (!["127.0.0.1", "localhost", "host.docker.internal"].includes(host)) {
   process.exit(1);
 }
 
-const env = { ...process.env, ...supabase, NEXT_PUBLIC_SHOW_PLACEHOLDERS: "false" };
+// NEXT_DISABLE_SWC_WASM: if Next's native compiler fails to load (it happens now and then on Windows), Next quietly
+// falls back to its WebAssembly build, which Turbopack can't use, so the build dies with a misleading "Turbopack is not
+// supported on this platform". With the fallback off, the real load error is printed instead.
+const env = { ...process.env, ...supabase, NEXT_PUBLIC_SHOW_PLACEHOLDERS: "false", NEXT_DISABLE_SWC_WASM: "1" };
+const spawn = (cmd, args) => spawnSync(cmd, args, { stdio: "inherit", env, shell: process.platform === "win32" }).status;
 const run = (cmd, args) => {
-  const r = spawnSync(cmd, args, { stdio: "inherit", env, shell: process.platform === "win32" });
-  if (r.status !== 0) process.exit(r.status ?? 1);
+  const status = spawn(cmd, args);
+  if (status !== 0) process.exit(status ?? 1);
 };
 
 run("node", ["scripts/photos-import.mts", "--if-empty"]);
-run("npx", ["next", "build"]);
+// One retry: a failed native compiler load is usually a one-off.
+if (spawn("npx", ["next", "build"]) !== 0) {
+  console.warn("\nnext build failed; trying once more.\n");
+  run("npx", ["next", "build"]);
+}
 run("npx", ["playwright", "test", ...process.argv.slice(2)]);

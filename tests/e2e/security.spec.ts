@@ -72,6 +72,8 @@ test.describe("sign-in security", () => {
     await signInAs(page, "sam");
     await page.goto("/dashboard/account");
     const card = page.getByRole("region", { name: "Password" });
+    // Wait until the form is interactive (hydrated), so typing isn't lost.
+    await expect(card.locator("form[data-ready]")).toBeVisible();
     const rules = card.getByRole("list", { name: "Password rules" });
     await card.getByLabel("New password", { exact: true }).fill("sam-password");
     await expect(rules.getByRole("listitem").filter({ hasText: "username" })).toContainText("(not yet)");
@@ -81,10 +83,13 @@ test.describe("sign-in security", () => {
     await card.getByLabel("Current password").fill("not-my-password");
     await card.getByRole("button", { name: "Change password" }).click();
     await expect(card.getByText("That isn't your current password.")).toBeVisible();
+    await expect(card.getByRole("button", { name: "Change password" })).toBeEnabled();
 
     await card.getByLabel("Current password").fill(SAMPLE_PASSWORD);
+    await expect(card.getByLabel("Current password")).toHaveValue(SAMPLE_PASSWORD);
     await card.getByRole("button", { name: "Change password" }).click();
-    await expect(toast(page)).toHaveText("Password changed.");
+    // Two sign-in calls on the server (check the current password, then set the new one): allow for a slow machine.
+    await expect(toast(page)).toHaveText("Password changed.", { timeout: 15_000 });
     const [log] = await sql("select action from public.audit_log where action = 'account.password_change' order by id desc limit 1");
     expect(log.action).toBe("account.password_change");
 

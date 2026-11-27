@@ -249,11 +249,19 @@ test.describe("team", () => {
   });
 
   test("barbers see their own hours and time off on Me (read-only)", async ({ page }) => {
-    await signInAs(page, "sam");
-    await page.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "Me" }).click();
-    await expect(page.getByTestId("my-hours")).toContainText("10:00am–6:00pm");
-    await expect(page.getByTestId("my-time-off")).toContainText("SAMPLE holiday");
-    await expect(page.getByRole("button", { name: /save/i })).toHaveCount(0);
+    // Its own upcoming time off: the seed's sample holiday is tied to the day the database was seeded, so it can be past.
+    const [{ id: sam }] = await sql("select id from public.staff where username = 'sam'");
+    const [from, to] = [await londonDay(3), await londonDay(4)];
+    await sql("insert into public.time_off (staff_id, starts_on, ends_on, reason) values ($1, $2, $3, 'E2E holiday')", [sam, from, to]);
+    try {
+      await signInAs(page, "sam");
+      await page.getByRole("navigation", { name: "Dashboard" }).getByRole("link", { name: "Me" }).click();
+      await expect(page.getByTestId("my-hours")).toContainText("10:00am–6:00pm");
+      await expect(page.getByTestId("my-time-off")).toContainText("E2E holiday");
+      await expect(page.getByRole("button", { name: /save/i })).toHaveCount(0);
+    } finally {
+      await sql("delete from public.time_off where staff_id = $1 and reason = 'E2E holiday'", [sam]);
+    }
   });
 
   for (const theme of ["light", "dark"] as const) {
