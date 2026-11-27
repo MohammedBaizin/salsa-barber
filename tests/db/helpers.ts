@@ -43,13 +43,16 @@ export function service(): Client {
 
 const sessions = new Map<string, Client>();
 
+/** Login usernames that differ from their STAFF key. */
+const LOGINS: Partial<Record<keyof typeof STAFF, string>> = { admin: "mohammedbaizin" };
+
 /** A client signed in as a seeded staff member (cached per username). */
 export async function as(username: keyof typeof STAFF): Promise<Client> {
   const cached = sessions.get(username);
   if (cached) return cached;
   const client = createClient<Database>(API_URL, PUBLISHABLE, { auth: noSession });
   const { error } = await client.auth.signInWithPassword({
-    email: `${username}@staff.salsabarber.invalid`,
+    email: `${LOGINS[username] ?? username}@staff.salsabarber.invalid`,
     password: SAMPLE_PASSWORD,
   });
   if (error) throw new Error(`Sign-in as ${username} failed: ${error.message}`);

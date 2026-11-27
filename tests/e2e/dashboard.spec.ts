@@ -37,7 +37,7 @@ test.describe("dashboard shell", () => {
   });
 
   test("admin: More includes Backup", async ({ page }) => {
-    await signInAs(page, "admin");
+    await signInAs(page, "mohammedbaizin");
     await page.goto("/dashboard/more");
     await expect(page.getByRole("main").getByRole("link", { name: "Backup" })).toBeVisible();
     await page.getByRole("main").getByRole("link", { name: "Backup" }).click();

@@ -114,7 +114,7 @@ test.describe("booking alerts", () => {
     await sql(
       `insert into public.push_subscriptions (endpoint, user_id, p256dh, auth)
        select $1 || '/push/' || v.path, s.user_id, case when v.path = 'owner' then $2 when v.path = 'jamie' then $3 else $4 end, case when v.path = 'owner' then $5 when v.path = 'jamie' then $6 else $7 end
-       from (values ('owner', 'owner'), ('jamie', 'jamie'), ('sam', 'sam'), ('gone', 'admin')) v(path, username)
+       from (values ('owner', 'owner'), ('jamie', 'jamie'), ('sam', 'sam'), ('gone', 'mohammedbaizin')) v(path, username)
        join public.staff s on s.username = v.username`,
       [ORIGIN, owner.p256dh, jamie.p256dh, any.p256dh, owner.auth, jamie.auth, any.auth],
     );

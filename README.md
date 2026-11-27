@@ -39,7 +39,7 @@ npm run photos:import  # website photos (needs JPEGs in photos/converted/)
 npm run dev            # http://localhost:3417
 ```
 
-Local sample logins (sample data, this computer only): `admin`, `owner`, `sam`, `jamie`, password `LocalDev-Sample-1`.
+Local sample logins (sample data, this computer only): `mohammedbaizin` (admin), `owner`, `sam`, `jamie`, password `LocalDev-Sample-1`.
 Supabase Studio: http://127.0.0.1:47323. Or with Docker: `docker compose up app`.
 
 Configuration lives in `.env.local` (see `.env.example`; never commit real values) and the shop's details in

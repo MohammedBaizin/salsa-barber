@@ -135,7 +135,7 @@ test.describe("sign-in security", () => {
     await turnOnTwoStep(page);
 
     const adminPage = await (await browser.newContext()).newPage();
-    await signInAs(adminPage, "admin");
+    await signInAs(adminPage, "mohammedbaizin");
     const [{ id }] = await sql("select id from public.staff where username = 'jamie'");
     await adminPage.goto(`/dashboard/team/${id}?tab=account`);
     await expect(adminPage.getByTestId("member-two-step")).toContainText("On");

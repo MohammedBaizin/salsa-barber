@@ -26,7 +26,7 @@ async function download(page: Page): Promise<string> {
 test.describe("backup", () => {
   test("download: a zip with every table, logins without passwords and photo names; logged; Today's reminder goes", async ({ page }) => {
     await sql("delete from public.audit_log where action = 'backup.download'");
-    await signInAs(page, "admin");
+    await signInAs(page, "mohammedbaizin");
     await expect(page.getByTestId("backup-reminder")).toContainText("No backup has been downloaded recently");
 
     const path = await download(page);
@@ -51,7 +51,7 @@ test.describe("backup", () => {
 
   test("restore: preview counts, RESTORE to confirm, data replaced; undo puts it back", async ({ page }) => {
     test.setTimeout(90_000);
-    await signInAs(page, "admin");
+    await signInAs(page, "mohammedbaizin");
     const path = await download(page);
     await sql("insert into public.clients (name, phone) values ('E2E Restore', $1)", [PHONE]);
 
@@ -84,7 +84,7 @@ test.describe("backup", () => {
   });
 
   test("RESTORE is checked on the server: a direct call without it restores nothing", async ({ page }) => {
-    await signInAs(page, "admin");
+    await signInAs(page, "mohammedbaizin");
     const path = await download(page);
     await sql("insert into public.clients (name, phone) values ('E2E Restore', $1)", [PHONE]);
     const manifest = JSON.parse(readFileSync(".next/server/server-reference-manifest.json", "utf8")).node as Record<string, { filename: string; exportedName: string }>;
@@ -100,7 +100,7 @@ test.describe("backup", () => {
   });
 
   test("files that aren't backups are refused with a readable message", async ({ page }) => {
-    await signInAs(page, "admin");
+    await signInAs(page, "mohammedbaizin");
     await page.goto("/dashboard/backup");
     const card = page.getByRole("region", { name: "Restore a backup" });
     await card.getByLabel("Backup file (.zip)").setInputFiles({ name: "photo.zip", mimeType: "application/zip", buffer: Buffer.from("not really a zip") });
@@ -121,7 +121,7 @@ test.describe("backup", () => {
   for (const theme of ["light", "dark"] as const) {
     test(`WCAG 2.1 AA and no sideways scroll (${theme})`, async ({ page }) => {
       await setTheme(page, "dashboard", theme);
-      await signInAs(page, "admin");
+      await signInAs(page, "mohammedbaizin");
       await page.goto("/dashboard/backup");
       if (page.viewportSize()!.width < 1024) await page.setViewportSize({ width: 320, height: 760 });
       await expect(page.getByRole("link", { name: "Download backup" })).toBeVisible();

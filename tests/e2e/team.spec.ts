@@ -235,7 +235,7 @@ test.describe("team", () => {
 
     const id = await tempBarber();
     await page.getByRole("button", { name: "Sign out" }).click();
-    await signInAs(page, "admin");
+    await signInAs(page, "mohammedbaizin");
     await open(page, "/dashboard/team");
     await expect(page.getByTestId("team-list")).toContainText("SAMPLE Admin");
     await page.getByRole("button", { name: "Add person" }).click();
