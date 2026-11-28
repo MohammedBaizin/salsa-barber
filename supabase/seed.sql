@@ -2,7 +2,7 @@
 -- (`supabase db push` applies migrations only).
 --
 -- Local logins (password for all: LocalDev-Sample-1), the same team as the live site:
---   mohammedbaizin  (admin)   owner  (owner, shown as Hewr)   sam  (barber, shown as Sardar)
+--   mohammed.baizin (admin)   owner  (owner, shown as Hewr)   sam  (barber, shown as Sardar)
 -- Test runs add a few extra test-only people for their own use and remove them afterwards (tests/fixtures/test-people.ts).
 -- Clients, bookings and reviews are labelled SAMPLE. Phone numbers use Ofcom's drama range (07700 900000–900999).
 
@@ -15,7 +15,7 @@ declare
 begin
   for u in
     select * from (values
-      ('00000000-0000-4000-8000-000000000001'::uuid, 'mohammedbaizin'),
+      ('00000000-0000-4000-8000-000000000001'::uuid, 'mohammed.baizin'),
       ('00000000-0000-4000-8000-000000000002'::uuid, 'owner'),
       ('00000000-0000-4000-8000-000000000003'::uuid, 'sam')
     ) as t(id, username)
@@ -56,7 +56,7 @@ where id = 1;
 -- ---------------------------------------------------------------------------
 insert into public.staff (id, user_id, username, display_name, role, bookable, title, bio, weekly_hours, show_on_site, active, sort)
 values
-  ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001', 'mohammedbaizin', 'SAMPLE Admin', 'admin',
+  ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001', 'mohammed.baizin', 'SAMPLE Admin', 'admin',
     false, null, null, '{}', false, true, 0),
   ('10000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000002', 'owner', 'Hewr', 'owner',
     true, 'Barber', null,

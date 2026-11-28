@@ -44,7 +44,7 @@ export function service(): Client {
 const sessions = new Map<string, Client>();
 
 /** Login usernames that differ from their STAFF key. */
-const LOGINS: Partial<Record<keyof typeof STAFF, string>> = { admin: "mohammedbaizin" };
+const LOGINS: Partial<Record<keyof typeof STAFF, string>> = { admin: "mohammed.baizin" };
 
 /** A client signed in as a seeded staff member (cached per username). */
 export async function as(username: keyof typeof STAFF): Promise<Client> {

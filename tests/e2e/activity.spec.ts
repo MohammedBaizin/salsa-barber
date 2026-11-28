@@ -26,7 +26,7 @@ async function openActivity(page: Page, user = "owner", query = "") {
 test.describe("activity log", () => {
   test("readable labels and changes; owners don't see admin entries, admins do", async ({ page }) => {
     await entry("owner", "service.update", "service", "E2E Hair Cut · £17.00 · 30 min", ["price_pence", "duration_min"]);
-    await entry("mohammedbaizin", "settings.update", "settings", "E2E admin change", ["google_rating"]);
+    await entry("mohammed.baizin", "settings.update", "settings", "E2E admin change", ["google_rating"]);
     await openActivity(page);
     const mine = entries(page).filter({ hasText: "E2E Hair Cut" });
     await expect(mine).toContainText("Service edited by Hewr");
@@ -35,7 +35,7 @@ test.describe("activity log", () => {
     await expect(entries(page).filter({ hasText: "SAMPLE Admin" })).toHaveCount(0);
 
     await page.context().clearCookies();
-    await openActivity(page, "mohammedbaizin");
+    await openActivity(page, "mohammed.baizin");
     await expect(entries(page).filter({ hasText: "Settings changed by SAMPLE Admin" }).first()).toContainText("Changed Google rating");
   });
 
